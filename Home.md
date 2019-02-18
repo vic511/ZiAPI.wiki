@@ -2,8 +2,8 @@
 
 ## Introduction
 
-ZiAPI is the Zia module API you will have to stick to.
-Here you can find additional explanations of the concepts behind ZiAPI.
+ZiAPI is the Zia module API our team designed.
+In this wiki, you can find a explanations of the concepts you will have to deal with.
 
 ## Getting started
 
