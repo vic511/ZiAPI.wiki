@@ -54,9 +54,6 @@ private:
     static const std::string _name;
     static const std::vector<zia::api::ConfigKey> _configKey;
 };
-
-const std::string HelloWorldModuleDescriptor::_name =
-    std::string("hello world");
 ```
 
 HelloWorldModule.cpp
@@ -90,6 +87,9 @@ zia::api::HookResult HelloWorldModule::onResponse(
     //
     return zia::api::HookResult::Declined;
 }
+
+const std::string HelloWorldModuleDescriptor::_name =
+    std::string("hello world");
 
 extern "C" {
 HelloWorldModuleDescriptor descriptor;
