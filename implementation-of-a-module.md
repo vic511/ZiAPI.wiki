@@ -96,6 +96,8 @@ HelloWorldModuleDescriptor descriptor;
 }
 ```
 
+***
+
 
 # Implementation of a Network module
 
