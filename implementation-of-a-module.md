@@ -89,7 +89,7 @@ zia::api::HookResult HelloWorldModule::onResponse(
 }
 
 const std::string HelloWorldModuleDescriptor::_name =
-    std::string("hello world");
+    std::string("HelloWorld");
 
 extern "C" {
 HelloWorldModuleDescriptor descriptor;
