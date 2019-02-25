@@ -7,4 +7,4 @@ In this wiki, you can find a explanations of the concepts you will have to deal 
 
 ## Getting started
 
-Links to example code, FAQ, diagrams + Doxygen HTML documentation
+The Doxygen generated documentation is available at the following URL: https://vic511.github.io/ZiAPI/.
