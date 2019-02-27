@@ -1,4 +1,11 @@
-IpWhiteListModule.hpp
+Network module implementation
+=============================
+
+# Description
+
+The following module filters connection based on a list of allowed IP addresses.
+
+## IpWhiteListModule.hpp
 ```cpp
 #pragma once
 
@@ -11,22 +18,22 @@ public:
     IpWhiteListModule();
 
     zia::api::HookResult onAccept(
-        const zia::net::IConnection &connection) override;
+        const zia::net::Connection &connection) override;
 
-    zia::api::HookResult doRead(const zia::net::IConnection &connection,
+    zia::api::HookResult doRead(const zia::net::Connection &connection,
                                 zia::net::Buffer &buffer) override;
 
-    zia::api::HookResult onRead(const zia::net::IConnection &connection,
+    zia::api::HookResult onRead(const zia::net::Connection &connection,
                                 zia::net::Buffer &buffer) override;
 
-    zia::api::HookResult doWrite(const zia::net::IConnection &connection,
+    zia::api::HookResult doWrite(const zia::net::Connection &connection,
                                  zia::net::Buffer &buffer) override;
 
-    zia::api::HookResult onWrite(const zia::net::IConnection &connection,
+    zia::api::HookResult onWrite(const zia::net::Connection &connection,
                                  zia::net::Buffer &buffer) override;
 
     zia::api::HookResult onClose(
-        const zia::net::IConnection &connection) override;
+        const zia::net::Connection &connection) override;
 
     void loadConfiguration(
         std::unordered_map<std::string, std::string> const &config) override;
@@ -69,41 +76,88 @@ private:
 };
 ```
 
-IpWhitelistModule.cpp
+## IpWhitelistModule.cpp
 ```cpp
-#include "HelloWorldModule.hpp"
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include "IpWhiteListModule.hpp"
+#include "zia/api/ConfigurationError.hpp"
 
-void HelloWorldModule::loadConfiguration(
-    std::unordered_map<std::string, std::string> const &)
+IpWhiteListModule::IpWhiteListModule() : _ipList() {}
+
+void IpWhiteListModule::loadConfiguration(
+    std::unordered_map<std::string, std::string> const &config)
 {
-    // If your module needs configuration
+    _ipList = parseIpList(config.at("WhiteListedIps"));
 }
 
-zia::api::HookResult HelloWorldModule::onRequest(zia::http::IRequest &,
-                                                 zia::http::IResponse &)
+zia::api::HookResult IpWhiteListModule::onAccept(
+    const zia::net::Connection &connection)
+{
+    for (auto const &addr : _ipList) {
+        if (connection.endpoint.address == addr) {
+            return zia::api::HookResult::Ok;
+        }
+    }
+    return zia::api::HookResult::Abort;
+}
+
+zia::api::HookResult IpWhiteListModule::doRead(const zia::net::Connection &,
+                                               zia::net::Buffer &)
 {
     return zia::api::HookResult::Declined;
 }
 
-zia::api::HookResult HelloWorldModule::onProcess(zia::http::IRequest &,
-                                                 zia::http::IResponse &response)
+zia::api::HookResult IpWhiteListModule::onRead(const zia::net::Connection &,
+                                               zia::net::Buffer &)
 {
-    zia::http::Buffer buff("Hello world");
-
-    response.setBody(buff);
-    return zia::api::HookResult::Ok;
-}
-
-zia::api::HookResult HelloWorldModule::onResponse(
-    zia::http::IRequest &, zia::http::IResponse &)
-{
-    //
     return zia::api::HookResult::Declined;
 }
 
-extern "C" {
-HelloWorldModuleDescriptor descriptor;
+zia::api::HookResult IpWhiteListModule::doWrite(const zia::net::Connection &,
+                                                zia::net::Buffer &)
+{
+    return zia::api::HookResult::Declined;
 }
 
-const std::string HelloWorldModuleDescriptor::_name = std::string("HelloWorld");
+zia::api::HookResult IpWhiteListModule::onWrite(const zia::net::Connection &,
+                                                zia::net::Buffer &)
+{
+    return zia::api::HookResult::Declined;
+}
+
+zia::api::HookResult IpWhiteListModule::onClose(const zia::net::Connection &)
+{
+    return zia::api::HookResult::Declined;
+}
+
+std::vector<zia::net::Address> IpWhiteListModule::parseIpList(
+    std::string const &ipList)
+{
+    std::size_t it = 0;
+    std::string substr;
+    std::string cpy(ipList);
+    std::vector<std::uint32_t> vec;
+    in_addr addr;
+
+    while (it < cpy.length()) {
+        substr = cpy.substr(it, cpy.find(','));
+        cpy = cpy.substr(it);
+        it = cpy.find(',') + 1;
+        if (it == 0) {
+            it = cpy.length();
+        }
+        if (inet_aton(substr.c_str(), &addr) == 0) {
+            throw zia::api::ConfigurationError(
+                "IpWhiteListModule : error in ip list");
+        }
+        vec.push_back(addr.s_addr);
+    }
+    return vec;
+}
+
+const std::string IpWhiteListModuleDescriptor::_name =
+    std::string("IpWhiteList");
+
+extern "C" IpWhiteListModuleDescriptor descriptor;
 ```
