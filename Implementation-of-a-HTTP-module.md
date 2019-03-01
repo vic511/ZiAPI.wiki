@@ -90,4 +90,6 @@ HelloWorldModuleDescriptor descriptor;
 }
 
 const std::string HelloWorldModuleDescriptor::_name = std::string("HelloWorld");
+
+const std::vector<zia::api::ConfigKey> HelloWorldModuleDescriptor::_configKey = {};
 ```
